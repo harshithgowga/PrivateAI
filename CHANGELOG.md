@@ -1,3 +1,9 @@
+# 0.10.2 preview
+
+- Preserve numeric voice corrections such as “15 minutes” after “50 minutes”. Exact repeats are still filtered. Some noisy numeric echoes may get through.
+- Add six synthetic regression examples, including Hindi and Kannada digits.
+- Add a direct ZIP link and a structured Windows feedback form.
+
 # 0.10.1 preview
 
 - Preserve unsent drafts during voice input and report dropped turns accurately.

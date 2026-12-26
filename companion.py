@@ -71,6 +71,10 @@ def is_echo(transcript, spoken):
     markers = {"not", "never", "no", "stop", "cancel", "don", "t", "नहीं", "मत", "ಬೇಡ", "ಇಲ್ಲ"}
     if markers.intersection(query):
         return False
+    # A one-digit edit can change the meaning of a near-identical phrase.
+    # Keep exact repeats above, but avoid fuzzy matching numeric turns.
+    if any(c.isdecimal() for c in phrase):
+        return False
     unique = set(query)
     if len(unique) < 3 or len(unique.intersection(source)) / len(unique) < .68:
         return False
@@ -81,7 +85,7 @@ def is_echo(transcript, spoken):
         if word != query[0]:
             continue
         candidate = source[i:i + len(query)]
-        if markers.intersection(candidate):
+        if markers.intersection(candidate) or any(c.isdecimal() for w in candidate for c in w):
             continue
         window = " ".join(candidate)[:240]
         if difflib.SequenceMatcher(None, phrase, window).ratio() >= .8:

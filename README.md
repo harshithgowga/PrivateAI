@@ -2,13 +2,15 @@
 
 A Windows desktop companion for local language models. Talk to an animated face, interrupt a spoken reply, or press **Esc** to end the session. Text chat works with standard Python and a local LM Studio server. Voice and face tracking are optional.
 
-**Preview 0.10.1** · Windows first · Python 3.12 recommended · No cloud API key required
+**Preview 0.10.2** · Windows first · Python 3.12 recommended · No cloud API key required
 
 [Download the 15-second character preview](https://github.com/harshithgowga/PrivateAI/raw/refs/heads/main/docs/preview.mp4) · [Read the QA report](docs/feedback.md)
 
 The silent preview renders the character from the app’s drawing commands with scripted poses and simulated speech levels. It is not a Windows screen recording.
 
-**Help test the preview.** No coding experience needed. Try the steps below, then [report what happened](https://github.com/harshithgowga/PrivateAI/issues/new). Include Windows and Python versions, expected behaviour and actual results. Please leave out personal conversations, recordings and credentials.
+[Download the current Windows source ZIP](https://github.com/harshithgowga/PrivateAI/archive/refs/heads/main.zip)
+
+**Help test the preview.** No coding experience needed. Try the steps below, then [report what happened](https://github.com/harshithgowga/PrivateAI/issues/new?template=test-report.yml). Include Windows and Python versions, expected behaviour and actual results. Please leave out personal conversations, recordings and credentials.
 
 ## Try it in a minute
 

@@ -1,0 +1,37 @@
+name: Windows test feedback
+description: Share a reproducible result from the demo or live app. No coding required.
+title: "[Windows] "
+body:
+  - type: markdown
+    attributes:
+      value: "This report will be public. Use invented examples only. Leave out names, credentials, logs, personal conversations and recordings."
+  - type: dropdown
+    id: mode
+    attributes:
+      label: What did you try?
+      options:
+        - Scripted demo
+        - Local model chat
+        - Live voice or push to talk
+        - Camera or lock
+        - Installation
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Windows version and Python version if known
+      placeholder: Windows 11, Python 3.12
+  - type: textarea
+    id: steps
+    attributes:
+      label: What steps did you follow?
+      placeholder: I opened Demo.cmd, sent hello, pressed Esc and clicked Unlock.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true

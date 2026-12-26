@@ -83,3 +83,16 @@ class Echo(unittest.TestCase):
 
     def test_deliberate_correction(self):
         self.assertFalse(is_echo("please do not open the file", "please do open the file"))
+
+    def test_numeric_corrections(self):
+        for original, correction in [
+            ("set a timer for 50 minutes", "set a timer for 15 minutes"),
+            ("call me at 8", "call me at 7"),
+            ("change volume to 80 percent", "change volume to 20 percent"),
+            ("समय ५ मिनट है", "समय ७ मिनट है"),
+            ("ಸಮಯ ೫ ನಿಮಿಷ", "ಸಮಯ ೭ ನಿಮಿಷ"),
+            ("set timer for 10 minutes", "set timer for ten minutes"),
+        ]:
+            with self.subTest(correction=correction):
+                self.assertFalse(is_echo(correction, original))
+                self.assertTrue(is_echo(original, original))
