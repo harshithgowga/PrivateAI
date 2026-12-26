@@ -1,0 +1,7 @@
+# Optional Windows voice and camera dependencies. Text chat needs only Python/Tk.
+numpy>=1.26,<3
+sounddevice>=0.5,<1
+faster-whisper>=1.1,<2
+pyttsx3>=2.98,<3
+opencv-python>=4.10,<5
+Pillow>=11,<14
