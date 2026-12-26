@@ -494,7 +494,7 @@ def toggle_lock():
 
 
 def apply_expression(name):
-    global history, active_request_id, ai_busy, last_tts_text, current_tts_text
+    global history, active_request_id, ai_busy, last_tts_text, current_tts_text, ai_events
     global last_detected_language, privacy_mode
     if privacy_mode:
         return
@@ -506,6 +506,8 @@ def apply_expression(name):
     if name.startswith("Privacy"):
         privacy_mode = True
         active_request_id = -1
+        # In-flight workers retain only their old mailbox, never the new session.
+        ai_events = queue.Queue()
         ai_busy = False
         history = ()
         cancel_current_speech()
@@ -737,7 +739,7 @@ def append_chat(role, text):
     chat_text.configure(state="disabled")
 
 
-def request_local_ai(question, context, request_id, language):
+def request_local_ai(question, context, request_id, language, mailbox):
     try:
         if request_id != active_request_id or privacy_mode:
             return
@@ -747,9 +749,9 @@ def request_local_ai(question, context, request_id, language):
         else:
             answer, updated = reply(question, context, language)
         if request_id == active_request_id and not privacy_mode:
-            ai_events.put((request_id, "success", answer, updated, None))
+            mailbox.put((request_id, "success", answer, updated, None))
     except (RuntimeError, ValueError) as error:
-        ai_events.put((request_id, "error", "", None, str(error)))
+        mailbox.put((request_id, "error", "", None, str(error)))
     finally:
         request_slots.release()
 
@@ -804,22 +806,22 @@ def cancel_current_speech():
     return speech_generation
 
 
-def send_message():
+def send_message(transcript=None):
     """Send a message; sending another question interrupts current speech/request UI."""
     global ai_busy, request_sequence, active_request_id
 
     if privacy_mode:
-        return
-    question = chat_input.get().strip()
+        return False
+    question = (chat_input.get() if transcript is None else transcript).strip()
     if len(question) > 4000:
         chat_hint.configure(text="Shorten your question to 4,000 characters.", fg=YELLOW)
-        return
+        return False
     if not question:
-        return
+        return False
 
     if not request_slots.acquire(blocking=False):
         chat_hint.configure(text="Two requests still running. Wait and retry.", fg=YELLOW)
-        return
+        return False
     was_interruption = ai_busy or speech_busy
 
     # Stop any active spoken reply and discard replies queued for playback.
@@ -831,7 +833,8 @@ def send_message():
     request_id = request_sequence
     active_request_id = request_id
 
-    chat_input.delete(0, "end")
+    if transcript is None:
+        chat_input.delete(0, "end")
     append_chat("user", question)
     ai_busy = True
     send_button.configure(state="normal", text="Send")
@@ -845,10 +848,11 @@ def send_message():
 
     threading.Thread(
         target=request_local_ai,
-        args=(question, history, request_id, selected_language_name),
+        args=(question, history, request_id, selected_language_name, ai_events),
         daemon=True,
         name=f"PrivateAI-Request-{request_id}",
     ).start()
+    return True
 
 
 def poll_ai_events():
@@ -1390,18 +1394,12 @@ def poll_mic_events():
                     if not privacy_mode:
                         apply_expression("Idle")
                     continue
-                if not live_voice_active.is_set():
-                    mic_note.configure(text="Recognised speech and sent it to PrivateAI")
+                # Voice and typed drafts are independent inputs.
+                if send_message(transcript):
+                    mic_note.configure(text=f"Voice sent ({last_detected_language})" +
+                                       (" • listening" if live_voice_active.is_set() else ""))
                 else:
-                    mic_note.configure(text=f"Live Conversation • detected {last_detected_language}; listening for the next turn")
-                if language:
-                    chat_hint.configure(text=f"Recognised locally ({language}) • sending to PrivateAI…", fg=GREEN)
-                else:
-                    chat_hint.configure(text="Recognised locally • sending to PrivateAI…", fg=GREEN)
-                chat_input.delete(0, "end")
-                chat_input.insert(0, transcript)
-                # Reuse the same request path as typed messages, including interruption rules.
-                send_message()
+                    mic_note.configure(text="Voice not sent • check the message above and retry.")
             elif kind == "error":
                 if not live_voice_active.is_set():
                     mic_button.configure(state="normal", text="🎙 Push to Talk", bg="#173B3B", fg=GREEN)

@@ -80,3 +80,6 @@ class Echo(unittest.TestCase):
 
     def test_vowels(self):
         self.assertFalse(is_echo("ಕಲಿ ಕಲಿ", "ಕಾಲಿ ಕಾಲಿ"))
+
+    def test_deliberate_correction(self):
+        self.assertFalse(is_echo("please do not open the file", "please do open the file"))

@@ -1,3 +1,10 @@
+# 0.10.1 preview
+
+- Preserve unsent drafts during voice input and report dropped turns accurately.
+- Isolate queued model responses across lock boundaries.
+- Reduce false echo matches for spoken corrections.
+- Add four regression tests. See [QA notes](docs/feedback.md).
+
 # 0.10.0 preview
 
 Changes from the v9 Echo Guard prototype

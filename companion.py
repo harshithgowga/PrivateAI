@@ -66,6 +66,11 @@ def is_echo(transcript, spoken):
         return False
     if f" {phrase} " in f" {' '.join(source)} ":
         return True
+    # Prefer a possible correction to suppressing a new negative instruction.
+    # Only exact repeats of phrases with these markers are filtered.
+    markers = {"not", "never", "no", "stop", "cancel", "don", "t", "नहीं", "मत", "ಬೇಡ", "ಇಲ್ಲ"}
+    if markers.intersection(query):
+        return False
     unique = set(query)
     if len(unique) < 3 or len(unique.intersection(source)) / len(unique) < .68:
         return False
@@ -75,7 +80,10 @@ def is_echo(transcript, spoken):
     for i, word in enumerate(source[:400]):
         if word != query[0]:
             continue
-        window = " ".join(source[i:i + len(query)])[:240]
+        candidate = source[i:i + len(query)]
+        if markers.intersection(candidate):
+            continue
+        window = " ".join(candidate)[:240]
         if difflib.SequenceMatcher(None, phrase, window).ratio() >= .8:
             return True
     return False
